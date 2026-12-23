@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hamster Jump</title>
+<meta name="description" content="Hamster Jump is a darkly funny one-touch arcade game in low-poly 3D, inspired by Doodle Jump. Hold the screen to spin a fruit slice, let go to fling the hamster off it, and land on the next one: out of the cage, past the clouds and the stars, up to heaven and the stranger places above it. Miss, and it is a long fall to a cartoon splat and a gravestone.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐹</text></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap">
+<style>
+:root{color-scheme:light;--ink:#4a2415;--paper:#fff6df;--juice:#ff4f5e}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#8fd6e4;overscroll-behavior:none}
+body{font:400 20px/1.25 'Lilita One','Arial Rounded MT Bold',system-ui,sans-serif;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;inset:0;pointer-events:none;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));text-align:center}
+#height{font-size:44px;line-height:1;color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;font-variant-numeric:tabular-nums}
+#best{min-height:25px;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;margin-top:4px}
+#mute{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;width:48px;height:48px;padding:10px;border:3px solid var(--ink);border-radius:50%;background:var(--paper);color:var(--ink);cursor:pointer}
+#mute:focus-visible{outline:4px solid #fff;outline-offset:2px}
+#mute svg{display:block;width:100%;height:100%}
+#mute[aria-pressed=true] .on,#mute[aria-pressed=false] .off{display:none}
+#title{position:absolute;left:0;right:0;top:17%;transition:opacity .3s,transform .3s}
+h1{margin:0;font-weight:400;font-size:clamp(56px,17vmin,96px);line-height:.88;color:#fff;-webkit-text-stroke:14px var(--ink);paint-order:stroke fill;transform:rotate(-4deg)}
+#hint{position:absolute;left:16px;right:16px;bottom:calc(22px + env(safe-area-inset-bottom));transition:opacity .3s}
+#hint span{display:inline-block;background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:10px 18px}
+#fade{position:fixed;inset:0;background:#1a1012;opacity:0;pointer-events:none;transition:opacity .4s}
+#fade.on{opacity:1}
+.playing #title{opacity:0;transform:translateY(-30px)}
+.playing #hint{opacity:0}
+body:not(.playing) #score{visibility:hidden}
+#tagline{display:inline-block;margin:18px 16px 0;font-size:21px;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-wrap:balance}
+#gore{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;fill:#b80f24}
+#gore polygon{animation:hit .12s ease-out}
+#gore rect{animation:drip 2.6s ease-out}
+#banner{position:absolute;left:12px;right:12px;top:calc(104px + env(safe-area-inset-top));color:#fff;opacity:0;transform:scale(.8);transition:opacity .25s,transform .25s}
+#banner.on{opacity:1;transform:none}
+#bannerTitle{font-size:42px;line-height:1;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill}
+#bannerLine{font-size:21px;margin-top:6px;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
+#over{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);width:min(300px,calc(100% - 32px));background:#b9b4bd;border:5px solid #2e2833;border-bottom-width:12px;border-radius:150px 150px 14px 14px;padding:34px 20px 20px;color:#2e2833;animation:pop .35s ease-out}
+#over[hidden]{display:none}
+#over p{margin:0;text-wrap:balance}
+#rip{font-size:22px}
+#overName{font-size:34px;line-height:1.05}
+#overHeight{font-size:68px;line-height:1.1}
+#overLine{font-size:21px;margin:8px 0 10px!important}
+#overBest,#overLost{font-size:17px}
+#again{margin-top:16px!important;background:#c4142a;color:#fff;border-radius:12px;padding:12px;font-size:24px}
+@media (max-height:560px){#over{padding-top:20px;border-top-left-radius:70px;border-top-right-radius:70px}#overName{font-size:28px}#overHeight{font-size:44px}#again{margin-top:8px!important;padding:8px}#rip{display:none}}
+@keyframes hit{from{transform:scale(1.15);opacity:0}}
+@keyframes drip{from{transform:scaleY(0)}}
+@keyframes pop{from{transform:translate(-50%,-50%) translateY(60vh)}}
+@media (prefers-reduced-motion:reduce){#over,#gore *{animation:none}#title,#hint,#banner{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="stage" aria-label="Game view"></canvas>
+<svg id="gore" aria-hidden="true" preserveAspectRatio="none"></svg>
+<div id="fade"></div>
+<div class="hud">
+  <div id="score"><div id="height">0 m</div><div id="best"></div></div>
+  <div id="title"><h1>Hamster<br>Jump</h1><div id="tagline">The only way out is up.</div></div>
+  <div id="banner" role="status"><div id="bannerTitle"></div><div id="bannerLine"></div></div>
+  <div id="hint"><span>Hold to spin, let go to fly</span></div>
+  <div id="over" role="status" hidden>
+    <p id="rip">Here lies</p><p id="overName"></p><p id="overHeight"></p><p id="overLine"></p><p id="overBest"></p><p id="overLost"></p><p id="again">Next hamster</p>
+  </div>
+</div>
+<button id="mute" aria-pressed="false" aria-label="Turn sound off">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M3 9.5h4L12 5v14l-5-4.5H3z"/><path class="on" d="M16 9q2.5 3 0 6M19 6.5q4.500 5.500 0 11"/><path class="off" d="M16.500 9.500l5 5M21.500 9.500l-5 5"/></svg>
+</button>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
