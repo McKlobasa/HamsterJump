@@ -11,6 +11,7 @@ export const RULES = {
   wall: 4.2,             // the bamboo stands at x = ±wall
   wallBounce: 0.8,
   groundY: -3.4,
+  safeFall: 10,          // metres: falls that start lower than this bounce back to the first circle
   perchAt: 0.27,         // where the current circle rests on screen, from the bottom
 };
 
@@ -50,13 +51,13 @@ export class Game {
     this.state = 'perched';          // perched | flying | riding | falling | over
     this.holding = false;
     this.booted = false;
-    this.ride = null;                // scripted moments: boot, hand, drop
+    this.ride = null;                // scripted moments: boot, hand, drop, bounce
     this.zone = 0;                   // how many ZONES have been reached
     this.fall = null;
     this.circles = [];
     this.lapIndex = 0;
     this.camBottom = -this.viewH * RULES.perchAt;
-    this.h = { x: 0, y: 0, vx: 0, vy: 0, angle: Math.PI / 2, on: -1, from: -1, air: 0 };
+    this.h = { x: 0, y: 0, vx: 0, vy: 0, angle: Math.PI / 2, on: -1, from: -1, air: 0, peak: 0 };
     this.fillCircles();
     this.h.on = this.circles[0].id;
     this.placeOnRim();
@@ -147,7 +148,7 @@ export class Game {
   }
 
   launch(c) {
-    Object.assign(this.h, this.launchVelocity(c), { on: -1, from: c.id, air: 0 });
+    Object.assign(this.h, this.launchVelocity(c), { on: -1, from: c.id, air: 0, peak: this.h.y });
     this.state = 'flying';
     this.events.push({ type: 'launch', power: c.spin / RULES.spinMax, circle: c.id });
   }
@@ -177,7 +178,7 @@ export class Game {
         c.dead = true;
         this.events.push({ type: 'crumble', circle: c.id });
         this.holding = false;
-        Object.assign(h, { vx: 0, vy: 0, on: -1, from: c.id, air: 0 });
+        Object.assign(h, { vx: 0, vy: 0, on: -1, from: c.id, air: 0, peak: h.y });
         this.state = 'flying';
       }
     } else if (this.state === 'flying') {
@@ -185,6 +186,7 @@ export class Game {
       h.vy -= R.gravity * dt;
       h.x += h.vx * dt;
       h.y += h.vy * dt;
+      h.peak = Math.max(h.peak, h.y);
       const edge = R.wall - R.hamsterRadius * 0.8;
       if (Math.abs(h.x) > edge && h.x * h.vx > 0) {
         h.x = Math.sign(h.x) * edge;
@@ -204,7 +206,7 @@ export class Game {
 
     const floor = R.groundY + 0.4;
     if (this.state === 'flying') {
-      if (h.y <= floor) this.splat();
+      if (h.y <= floor) this.hitFloor();
       else if (h.y < this.camBottom - 0.8) {   // missed: now watch the whole way down
         this.state = 'falling';
         this.fall = { from: h.y, t: 0, time: clamp(0.3 + Math.sqrt(h.y - floor) * 0.11, 0.3, 1.8) };
@@ -215,10 +217,11 @@ export class Game {
       h.y = lerp(this.fall.from, floor, k * (0.45 + 0.55 * k));
       h.vy = -30;
       this.camBottom = clamp(h.y - this.viewH * 0.45, -this.viewH * R.perchAt, this.camBottom);
-      if (k === 1) this.splat();
+      if (k === 1) this.hitFloor();
     }
     this.fillCircles();
-    this.circles = this.circles.filter(c => c.id === h.on || (!c.dead && c.y > this.camBottom - 4));
+    // near the bottom nothing is thrown away, because a low fall leads back to the first circle
+    if (this.camBottom > R.safeFall + START + 1) this.circles = this.circles.filter(c => c.id === h.on || (!c.dead && c.y > this.camBottom - 4));
   }
 
   // ---- scripted moments ------------------------------------------------------
@@ -264,11 +267,26 @@ export class Game {
         this.h.on = -1;
         this.events.push({ type: 'lap', lap: this.lap });
       }
+    } else if (r.type === 'bounce') {  // up off the sawdust and back onto the first circle
+      const c = this.circles[0], k = clamp((r.t - 0.1) / (r.time - 0.1), 0, 1), side = r.x < 0 ? -1 : 1, arc = Math.sin(k * Math.PI);
+      h.x = lerp(r.x, c.x, k) + side * arc * Math.max(0, 3.4 - Math.abs(r.x)) * 0.9;   // swing around the circle, not through it
+      h.y = lerp(r.y, c.y + c.r + RULES.hamsterRadius, k) + arc * 3.2;
+      h.vy = 10;
+      const base = -this.viewH * RULES.perchAt;
+      this.camBottom += (base - this.camBottom) * (1 - Math.exp(-dt * 6));
+      if (k === 1) land(c);
     } else {
       const c = this.circles[0], k = clamp((r.t - 0.7) / (r.time - 0.7), 0, 1);
       h.x = c.x; h.y = lerp(9, c.y + c.r + RULES.hamsterRadius, k * k); h.vy = -8;
       if (k === 1) land(c);
     }
+  }
+
+  hitFloor() {
+    if (this.h.peak - START >= RULES.safeFall) return this.splat();
+    this.h.y = RULES.groundY + 0.4;
+    for (const c of this.circles) { c.dead = false; c.life = c.lifeMax; }   // crumbled cookies return, so the way up is whole
+    this.startRide('bounce', 1);
   }
 
   splat() {

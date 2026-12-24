@@ -1,5 +1,5 @@
 import { Game, RULES } from './rules.js';
-import { obituary, nameOf } from './story.js';
+import { obituary, nameOf, bounceLine } from './story.js';
 import { View } from './view.js';
 import { Sound } from './sound.js';
 
@@ -82,6 +82,7 @@ function frame(dt) {
     if (e.type === 'zone') announce(e.zone);
     if (e.type === 'ride') $('banner').classList.remove('on');
     if (e.type === 'ride' && e.ride === 'boot') announce({ title: 'Wait.', line: 'You still have a pulse. Out.' });
+    if (e.type === 'ride' && e.ride === 'bounce') announce({ title: 'Boing!', line: bounceLine() });
     if (e.type === 'ride' && e.ride === 'hand') announce({ title: 'Gotcha!', line: 'You were never getting away.' });
     if (e.type === 'lap') announce({ title: 'Cage no. ' + (e.lap + 1), line: 'Bigger. Meaner. Home.' });
     if (e.type === 'fall') $('banner').classList.remove('on');

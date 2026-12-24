@@ -10,7 +10,7 @@ function plan(g) { // press now, try each release time
     if (Math.round(t / DT) % 2) continue;
     const f = clone(s); f.release(); if (f.state !== 'flying') continue;
     while (f.state === 'flying') f.step(DT);
-    if (f.state === 'riding' || (f.state === 'perched' && f.h.on > from)) (best ??= []).push(t);
+    if ((f.state === 'riding' && f.ride.type === 'hand') || (f.state === 'perched' && f.h.on > from)) (best ??= []).push(t);
   }
   if (!best) return null;
   // aim for the centre of the widest window
@@ -29,7 +29,7 @@ for (const err of process.argv[2] ? [process.argv[2] / 1000] : [0, 0.03, 0.05, 0
       widths[g.lapIndex < 14 ? 0 : g.lapIndex < 34 ? 1 : 2].push(p.width);
       const T = Math.max(.3, p.t + gauss() * err); g.press();
       for (let t = 0; t < T; t += DT) g.step(DT); g.release();
-      let k=0; while ((g.state === 'flying' || g.state === 'riding' || !k++) && g.state!=='over' && g.state!=='falling') g.step(DT);
+      let k=0; while ((g.state === 'flying' || g.state === 'riding' || g.state === 'falling' || !k++) && g.state!=='over') g.step(DT);
       for (let i = 0; i < 30 && g.state === 'perched'; i++) g.step(DT);
       while (g.state === 'riding') g.step(DT);
       if (g.lap > LAP) through++;

@@ -164,6 +164,7 @@ export class View {
     if (e.type === 'crumble') this.burst(h.x - Math.cos(h.angle), h.y - Math.sin(h.angle), '#d79a55', 36, 4);
     if (e.type === 'kicked') { this.shake = 0.8; this.squashV = -10; this.burst(h.x, h.y, '#fff3c4', 26, 5); }
     if (e.type === 'grabbed') { this.squashV = -6; this.shake = 0.3; }
+    if (e.type === 'ride' && e.ride === 'bounce') { this.squashV = -16; this.shake = 0.35; this.burst(h.x, h.y - 0.3, '#eccb8f', 18, 3.5); }
     if (e.type === 'splat') {
       this.shake = 1;
       this.burst(h.x, h.y, BLOOD, 46, 5.5); this.burst(h.x, h.y, '#8d0c1e', 14, 3.5); this.burst(h.x, h.y, '#fff6e0', 7, 4.5);
@@ -306,12 +307,13 @@ export class View {
     if (c) { up = h.angle - Math.PI / 2; this.tilt = up; }
     else {
       up = h.vy > -2 ? Math.atan2(h.vy + 2, h.vx) - Math.PI / 2 : Math.sin(t * 11) * 0.25;
-      if (game.state === 'falling' || game.ride?.type === 'boot') up = t * 9;
+      if (game.state === 'falling' || game.ride?.type === 'boot' || game.ride?.type === 'bounce') up = t * 9;
       const d = Math.atan2(Math.sin(up - this.tilt), Math.cos(up - this.tilt));
       this.tilt += d * ease(12, dt);
     }
     const crouch = c ? -spin * 0.14 : 0;
-    root.position.set(h.x, h.y, 0.12);
+    // in front of the circles while tumbling past them
+    root.position.set(h.x, h.y, game.state === 'falling' || game.ride?.type === 'bounce' ? 1.2 : 0.12);
     root.rotation.set(0, 0, this.tilt + (c ? -c.dir * spin * 0.35 : 0));
     this.yaw += ((c ? c.dir * (0.25 + spin * 0.5) : Math.max(-0.7, Math.min(0.7, h.vx * 0.08))) - this.yaw) * ease(8, dt);
     this.ham.body.rotation.y = this.yaw;

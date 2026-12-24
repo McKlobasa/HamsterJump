@@ -12,11 +12,13 @@ const LINES = {
   again: ['Escaped once. Got cocky.', 'New cage, same floor.', 'Been to heaven. Died in a cage.', 'Bigger cage. Same size puddle.'],
   record: ['Our highest corpse yet.', 'Died doing better than the last one.', 'A new record in falling.'],
 };
+const BOUNCES = ['Too low to die.', 'The sawdust helped, for once.', 'Nothing broken. Nothing learned.', 'Death had other plans.', 'Walk it off.'];
 const pick = list => list[Math.floor(Math.random() * list.length)];
 
 // About one hamster in four comes from a long line of unlucky ones.
 const DYNASTY = ['the 2nd', 'the 3rd', 'the 3rd', 'the 4th', 'the 5th', 'the 8th', 'the 14th'];
 const chance = n => { const v = Math.sin(n * 127.1 + 3.7) * 43758.5; return v - Math.floor(v); };   // same n, same hamster
+export const bounceLine = () => pick(BOUNCES);
 export const nameOf = n => NAMES[n % NAMES.length] + (n && chance(n) < 0.26 ? ' ' + DYNASTY[Math.floor(chance(n * 3 + 1000) * DYNASTY.length)] : '');
 export function obituary({ reach, lap }, record) {
   if (record && Math.random() < 0.5) return pick(LINES.record);

@@ -18,6 +18,7 @@ starts the next, harder lap (`startLap`, `stepRide`).
 ## Testing
 
 - `node test/bot.mjs` checks circles are reachable and simulates players with imprecise timing.
+- `node test/bounce.mjs` checks that falls from under 10 m bounce back and higher ones still end the run.
 - `node test/play.mjs <outdir>` and `node test/shots.mjs <outdir>` drive the page in a browser with Playwright
   (loaded from `/opt/node-tools`). `window.HAMSTER_TEST` hands them the clock.
 
