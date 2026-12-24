@@ -6,3 +6,4 @@ land on the next one. The only way out is up.
 - Play locally: `npm start` serves `public/`. There is no build step.
 - Deploy: push to `main`, and Cloudflare Workers Builds runs `npx wrangler deploy` (settings in `wrangler.jsonc`).
 - Working on the game: see [CLAUDE.md](CLAUDE.md)
+
