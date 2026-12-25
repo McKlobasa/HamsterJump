@@ -1,7 +1,7 @@
 // Draws a Game with Three.js. Reads the rules' state, never changes it.
 import * as T from './vendor/three.min.js';
 import { RULES, START, TOP, HEAVEN, SNACK, SOFA, cageTop } from './rules.js';
-import { toon, FURS, BLOOD, makeHamster, makeGhost, makePuddle, makeCircle, juiceOf, cloudGeometry, bambooGeometry, leafGeometry, columnGeometry, postGeometry, STALK, caneGeometry, pencilGeometry, makeEyeball, LOST_THINGS, makeFoot, makeHand, makeMeadow, makeCage, makeGates, makeMoon } from './models.js';
+import { toon, isChristmas, FURS, BLOOD, makeHamster, makeGhost, makePuddle, makeCircle, juiceOf, cloudGeometry, bambooGeometry, leafGeometry, columnGeometry, postGeometry, STALK, caneGeometry, pencilGeometry, makeEyeball, LOST_THINGS, makeFoot, makeHand, makeMeadow, makeCage, makeGates, makeMoon } from './models.js';
 
 const FOV = 38, DOTS = 11, BITS = 90;
 const TAN = Math.tan((FOV / 2) * Math.PI / 180);
@@ -128,6 +128,7 @@ export class View {
     if (this.ham) { this.scene.remove(this.ham.root); this.ham.root.traverse(o => o.geometry?.dispose()); }
     this.ham = makeHamster(FURS[fur % FURS.length]);
     this.scene.add(this.ham.root);
+    for (const g of [this.ghost, ...this.angels]) g.cap.visible = isChristmas();
     this.ghost.root.visible = false; this.deadFor = 0; this.shake = 0;
     this.circles?.forEach(v => { this.scene.remove(v.root); v.dispose(); });
     this.circles = new Map();

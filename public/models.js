@@ -65,9 +65,10 @@ export function makeHamster([fur, dark] = FURS[0]) {
   }
   const body = b.mesh();
   root.add(body);
-  const parts = { root, body, ears: [], arms: [], eyes: eyes.mesh(), dead: dead.mesh(), halo: makeHalo() };
+  const parts = { root, body, ears: [], arms: [], eyes: eyes.mesh(), dead: dead.mesh(), halo: makeHalo(), cap: makeSantaCap() };
   parts.dead.visible = parts.halo.visible = false;
-  body.add(parts.eyes, parts.dead);
+  parts.cap.visible = isChristmas();
+  body.add(parts.eyes, parts.dead, parts.cap);
   root.add(parts.halo);
   for (const s of [-1, 1]) {
     const ear = new Builder().add(ico(0.15), dark, [0, 0.1, 0], [1, 1, 0.45]).add(ico(0.095), pink, [0, 0.1, 0.05], [1, 1, 0.4]).mesh();
@@ -79,6 +80,21 @@ export function makeHamster([fur, dark] = FURS[0]) {
     parts.ears.push(ear); parts.arms.push(arm);
   }
   return parts;
+}
+
+// Worn by every hamster on 25 December, by the player's own calendar.
+export const isChristmas = (d = new Date()) => d.getMonth() === 11 && d.getDate() === 25;
+function makeSantaCap() {
+  const red = '#d8202f', dark = '#b3141f', white = '#ffffff';
+  const b = new Builder().add(new T.CylinderGeometry(0.2, 0.31, 0.26, 9), red, [0, 0.12, 0])
+    .add(new T.CylinderGeometry(0.11, 0.2, 0.24, 8), dark, [0.06, 0.33, 0], 1, [0, 0, -0.5])
+    .add(new T.CylinderGeometry(0.05, 0.115, 0.26, 7), red, [0.22, 0.42, 0], 1, [0, 0, -1.35])
+    .add(ico(0.1), white, [0.38, 0.38, 0]);
+  for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; b.add(ico(0.095, 0), white, [Math.cos(a) * 0.3, 0, Math.sin(a) * 0.3], [1.25, 0.95, 1.25], [0, a, 0]); }
+  const m = b.mesh();
+  m.position.set(0.02, 0.6, 0.05);
+  m.rotation.set(-0.08, 0, -0.1);
+  return m;
 }
 
 export function makeHalo() {

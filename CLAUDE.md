@@ -12,6 +12,8 @@ One-touch climbing game (Three.js, no framework). Same deploy setup as Campfire 
     `three-parts.js`, then run `npm install` and `npm run build:three`.
 - `wrangler.jsonc`: Cloudflare Workers static-assets config (serves `./public`, name `hamsterjump`).
 
+On 25 December (the player's own date) every hamster wears a Santa cap: `isChristmas` in `models.js`.
+
 Above heaven, a foot kicks the hamster out (`BOOT_AT`), then come the snack dimension and the sofa, and at `TOP` a hand
 starts the next, harder lap (`startLap`, `stepRide`).
 
@@ -19,6 +21,7 @@ starts the next, harder lap (`startLap`, `stepRide`).
 
 - `node test/bot.mjs` checks circles are reachable and simulates players with imprecise timing.
 - `node test/bounce.mjs` checks that falls from under 10 m bounce back and higher ones still end the run.
+- `node test/christmas.mjs <outdir>` checks the Santa caps appear on 25 December only.
 - `node test/play.mjs <outdir>` and `node test/shots.mjs <outdir>` drive the page in a browser with Playwright
   (loaded from `/opt/node-tools`). `window.HAMSTER_TEST` hands them the clock.
 
